@@ -1,0 +1,79 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+test('semua bingkai dan layout menampung kedua peserta di setiap pose', async () => {
+  const { LAYOUTS, layoutsFor, computeLayout, poseRange } = await import('../public/js/layouts.js');
+  const { THEMES } = await import('../public/js/frames.js');
+  for (const [id, theme] of Object.entries(THEMES)) {
+    for (const layout of Object.keys(LAYOUTS)) {
+      const { min, max } = poseRange(layout);
+      for (let poses = min; poses <= max; poses++) {
+        const spec = computeLayout(layout, poses, theme.footerHeight);
+        const context = [id, layout, poses].join('/');
+        assert.ok(layoutsFor(poses).includes(layout), context);
+        assert.equal(spec.cells.length, 2 * poses, context);
+        if (layout === 'story') assert.equal(spec.width * 16, spec.height * 9);
+        if (layout === 'square') assert.equal(spec.width, spec.height);
+        for (let i = 0; i < poses; i++) {
+          const pair = spec.cells.filter(c => c.pose === i);
+          assert.deepEqual(pair.map(c => c.side).sort(), ['left', 'right'], context);
+        }
+        for (const cell of spec.cells) {
+          const { x, y, w, h } = cell;
+          assert.ok(x >= 0 && x + w <= spec.width, context);
+          assert.ok(y >= spec.header && y + h <= spec.height - spec.footer, context);
+          assert.ok(Math.abs(w / h - 0.8) < 0.00001, context);
+          for (const other of spec.cells) {
+            if (cell === other) continue;
+            assert.ok(x + w <= other.x || other.x + other.w <= x ||
+              y + h <= other.y || other.y + other.h <= y, context);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('pilihan baru ikut tersinkron dan jumlah pose mengikuti layout', async () => {
+  const { SettingsStore } = await import('../public/js/settings.js');
+  const host = new SettingsStore({ isHost: () => true, send: msg => guest.receive(msg) });
+  const guest = new SettingsStore({ isHost: () => false, send: msg => host.receive(msg) });
+  guest.request({ theme: 'doomsday', layout: 'cover', face: 'sentinel', filter: 'emerald' });
+  assert.deepEqual(guest.values, host.values);
+  assert.deepEqual(host.values, { theme: 'doomsday', layout: 'cover', filter: 'emerald', countdownSec: 3, poses: 3 });
+  host.request({ theme: 'spotify', layout: 'square', face: 'headphones' });
+  assert.deepEqual(guest.values, host.values);
+  assert.equal(guest.values.poses, 1);
+  assert.equal(guest.values.theme, 'spotify');
+});
+
+test('jumlah koleksi di halaman awal sesuai katalog', async () => {
+  const { readFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  const html = readFileSync(join(__dirname, '../public/index.html'), 'utf8');
+  const { THEMES } = await import('../public/js/frames.js');
+  const { FACE_EFFECTS } = await import('../public/js/face.js');
+  const { FILTERS } = await import('../public/js/filters.js');
+  const { LAYOUTS } = await import('../public/js/layouts.js');
+  assert.ok(html.includes(Object.keys(THEMES).length + ' bingkai'));
+  assert.ok(html.includes(Object.keys(LAYOUTS).length + ' pilihan layout'));
+  assert.ok(html.includes(Object.keys(FILTERS).length + ' filter warna'));
+  assert.ok(html.includes((Object.keys(FACE_EFFECTS).length - 1) + ' efek wajah'));
+});
+
+test('judul punya ruang di antara kedua karakter pada setiap ukuran strip', async () => {
+  const { LAYOUTS, computeLayout, poseRange } = await import('../public/js/layouts.js');
+  const { titleWidth } = await import('../public/js/characters.js');
+  for (const layout of Object.keys(LAYOUTS)) {
+    const { min, max } = poseRange(layout);
+    for (let poses = min; poses <= max; poses++) {
+      const { width } = computeLayout(layout, poses);
+      const available = titleWidth(width);
+      assert.ok(available >= width / 2, layout);
+      assert.ok(width - available >= 350, layout);
+      assert.equal(titleWidth(width, 'plain'), width - 100);
+    }
+  }
+});

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Photobooth Berdua — Foto Bersama dari Dua Perangkat</title>
+  <meta name="description" content="Photobooth online berdua real-time dengan WebRTC. Dilengkapi 26 filter, 30 efek wajah AI, 22 bingkai, dan stiker interaktif.">
+  <meta name="theme-color" content="#fffaf9">
+  <link rel="icon" href="images/camera.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" width="0" height="0" aria-hidden="true">
+    <symbol id="icon-copy" viewBox="0 0 24 24"><path d="M9 9h12v12H9z M15 5V3H3v12h2"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2.3q-2 1-2 2.7m0 3h.01"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z M16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="icon-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z M16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="icon-video" viewBox="0 0 24 24"><path d="M4 5h10q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Z M16 10l6-4v12l-6-4Z"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol>
+    <symbol id="icon-hash" viewBox="0 0 24 24"><path d="M5 8h16M3 16h16M10 3 6 21m12-18-4 18"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2q4 3 9 3v6q0 7-9 11-9-4-9-11V5q5 0 9-3Z M8.5 12l2.5 2.5 5-5"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 21Q2 14 2 8a5.5 5.5 0 0 1 10-3A5.5 5.5 0 0 1 22 8q0 6-10 13Z"/></symbol>
+    <symbol id="icon-layout" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></symbol>
+    <symbol id="icon-palette" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20q3 0 2-3c-2-4 2-4 4-4q4 0 4-4 0-8-10-9Z M7.5 9h.5m3-3h.5m4 1.5h.5m1.5 3h.5m-12 3h.5"/></symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z M19 2v6m-3-3h6M4 3v3M2.5 4.5h3"/></symbol>
+    <symbol id="icon-frame" viewBox="0 0 24 24"><path d="M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Z M3 17l5-5 3 3 5-6 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></symbol>
+    <symbol id="icon-timer" viewBox="0 0 24 24"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 14l3-4M10 2h4M18 8l2-2"/></symbol>
+    <symbol id="icon-exit" viewBox="0 0 24 24"><path d="M10 3H3v18h7m-1-9h13m-5-5 5 5-5 5"/></symbol>
+    <symbol id="icon-retry" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></symbol>
+    <symbol id="icon-mic" viewBox="0 0 24 24"><path d="M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0Z M5 11a7 7 0 1 0 14 0m-7 7v4"/></symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2q0 4 4 3M10 3q5-3 5 3v4M5 11q1 9 11 6m-4 1v4M19 11v2"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand"><img src="images/camera.svg" alt="" width="42" height="40"><span>Photobooth <b>Berdua</b></span></h1>
+      <button id="room-badge-pill" class="room-badge-pill" hidden title="Salin tautan sesi">
+        <span class="room-pill-label">SESI</span>
+        <span id="room-badge-code" class="room-pill-code">------</span>
+        <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+      </button>
+      <div class="topbar-right">
+        <div id="connection-badge" class="badge-pill online" hidden>
+          <span class="pulse-dot"></span>
+          <span id="connection-text">Terhubung</span>
+        </div>
+        <button id="help" type="button"><svg class="icon icon-help" aria-hidden="true"><use href="#icon-help"/></svg> Cara pakai</button>
+        <button id="sound" type="button" aria-pressed="true" aria-label="Efek suara kamera" title="Suara hitung mundur dan rana"><svg class="icon icon-sound" aria-hidden="true"><use href="#icon-sound"/></svg><svg class="icon icon-silent" aria-hidden="true"><use href="#icon-silent"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog">
+      <button aria-label="Tutup panduan" class="close"><svg class="icon icon-close" aria-hidden="true"><use href="#icon-close"/></svg></button>
+      <h2 id="guide-title">Cara pakai</h2>
+      <ol>
+        <li><strong>Buat sesi baru</strong>Izinkan akses kamera. Aktifkan mikrofon jika kalian ingin mengobrol.</li>
+        <li><strong>Undang satu teman</strong>Bagikan tautan sesi atau kode 6 karakter. Temanmu bisa memasukkan kode di halaman awal lalu memilih Gabung.</li>
+        <li><strong>Berpose bersama</strong>Pilih tema, filter, dan jumlah pose. Tekan Mulai foto untuk memulai hitung mundur di kedua perangkat.</li>
+        <li><strong>Simpan hasilnya</strong>Tambahkan stiker dan teks, lalu unduh foto sebelum keluar dari sesi.</li>
+      </ol>
+      <button class="btn primary btn-block">Mengerti</button>
+    </form>
+  </dialog>
+
+  <div class="toast-container" id="toast-container" aria-live="polite">
+    <div id="status" class="toast-pill" role="status" hidden></div>
+  </div>
+
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <div class="gallery-head">
+      <h2 id="gallery-title">Koleksi Digiframe</h2>
+      <button class="close" id="gallery-close" aria-label="Tutup koleksi"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </div>
+    <div class="gallery-body">
+      <div class="gallery-stage">
+        <div id="gallery-preview"></div>
+        <strong id="gallery-selection" aria-live="polite"></strong>
+        <small id="gallery-note"></small>
+      </div>
+      <div class="gallery-picker">
+        <div class="gallery-tabs">
+          <button data-category="theme">Bingkai</button>
+          <button data-category="layout">Layout</button>
+          <button data-category="filter">Filter</button>
+          <button data-category="face">Efek</button>
+        </div>
+        <div id="gallery-list"></div>
+        <button class="btn primary btn-block" id="gallery-apply">Pakai pilihan</button>
+      </div>
+    </div>
+  </dialog>
+
+  <main class="main-container">
+    <section id="view-lobby" class="view-panel">
+      <div class="hero">
+        <div class="intro">
+          <div class="eyebrow"><svg class="icon icon-video" aria-hidden="true"><use href="#icon-video"/></svg> Photobooth online</div>
+          <h2>Digi<em>frame<svg viewBox="0 0 360 22" aria-hidden="true"><path d="M3 18Q135 -6 354 10Q358 11 355 13Q163 4 6 22Z"/></svg></em></h2>
+        </div>
+
+        <div class="lobby-action-box">
+          <button id="btn-create" class="btn primary btn-block" type="button"><svg class="icon icon-camera" aria-hidden="true"><use href="#icon-camera"/></svg> Buat sesi baru</button>
+          <button id="browse-lobby" class="btn browse" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-frame"/></svg><span>Coba bingkai &amp; efek</span></button>
+          <div class="divider">atau gabung sesi teman</div>
+          <form id="join-form" autocomplete="off" novalidate>
+            <label class="code-field"><svg class="icon icon-hash" aria-hidden="true"><use href="#icon-hash"/></svg>
+              <input id="join-code" name="code" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="Kode sesi" aria-label="Kode sesi 6 karakter" aria-describedby="code-error" required>
+            </label>
+            <button class="btn" type="submit">Gabung <svg class="icon icon-arrow" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+            <p id="code-error" role="alert" hidden></p>
+          </form>
+          <div class="privacy"><svg class="icon icon-shield" aria-hidden="true"><use href="#icon-shield"/></svg> Foto kalian tidak disimpan di server</div>
+        </div>
+
+        <div class="collage" role="img" aria-label="Dua strip foto studio, masing-masing berisi tiga pose berdua dalam nuansa hitam putih dan merah muda">
+          <div class="print mono">
+            <div class="portrait"></div>
+            <div class="portrait"></div>
+            <div class="portrait"></div>
+            <div class="imprint">Berdua</div>
+          </div>
+          <div class="print color">
+            <div class="portrait"></div>
+            <div class="portrait"></div>
+            <div class="portrait"></div>
+            <div class="imprint"><svg class="icon icon-heart" aria-hidden="true"><use href="#icon-heart"/></svg> <svg class="icon icon-heart" aria-hidden="true"><use href="#icon-heart"/></svg> <svg class="icon icon-heart" aria-hidden="true"><use href="#icon-heart"/></svg></div>
+          </div>
+          <svg class="doodles" viewBox="0 0 560 600" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path transform="translate(11 -17)" stroke="#ec3972" stroke-width="5" d="M454 78C431 18 472 11 471 58C504 12 537 48 455 80Z"/>
+            <path transform="translate(11 -17)" stroke="#ec3972" stroke-width="4" d="M506 85q20-43 25-10q20-14 15 2q-3 8-40 8Z"/>
+            <path stroke="#292229" stroke-width="4.5" d="m16 145-14-6m26-12-15-20m26 11-6-21"/>
+            <path transform="translate(-17 0)" fill="#ffda61" stroke="#302529" stroke-width="3" d="M62 388Q61 422 34 430Q63 430 68 468Q71 430 96 423Q66 424 62 388Z"/>
+            <path transform="translate(-17 0)" fill="#ffda61" stroke="#302529" stroke-width="2.5" d="M28 378Q29 397 13 401Q29 401 31 418Q33 399 46 397Q31 397 28 378Z"/>
+            <path stroke="#ed3874" stroke-width="4" d="m491 510 24 9m-37 5 15 22m-33-13 3 21"/>
+          </svg>
+        </div>
+      </div>
+      <ul class="features" aria-label="Fitur photobooth">
+        <li><button data-browse="layout"><svg class="icon icon-layout" aria-hidden="true"><use href="#icon-layout"/></svg> 12 pilihan layout</button></li>
+        <li><button data-browse="filter"><svg class="icon icon-palette" aria-hidden="true"><use href="#icon-palette"/></svg> 26 filter warna</button></li>
+        <li><button data-browse="face"><svg class="icon icon-sparkles" aria-hidden="true"><use href="#icon-sparkles"/></svg> 30 efek wajah</button></li>
+        <li><button data-browse="theme"><svg class="icon icon-frame" aria-hidden="true"><use href="#icon-frame"/></svg> 22 bingkai</button></li>
+      </ul>
+    </section>
+
+    <!-- 2. WAITING / CONNECTING VIEW -->
+    <section id="view-waiting" class="view-panel" hidden>
+      <div class="waiting-card card">
+        <div class="waiting-header">
+          <div class="spinner-pulse"></div>
+          <h2 id="waiting-title">Menunggu Teman Bergabung…</h2>
+          <p class="hero-desc">Bagikan kode sesi atau tautan ini ke temanmu.</p>
+        </div>
+
+        <div id="share-block" class="share-box">
+          <div class="code-display-card">
+            <span class="code-header-label">KODE SESI KAMU</span>
+            <button type="button" id="room-code" class="room-code-display" title="Salin kode sesi"></button>
+          </div>
+
+          <div class="link-copy-box">
+            <input id="room-link" readonly aria-label="Link sesi">
+            <button id="btn-copy" class="btn secondary-btn" type="button" title="Salin link">
+              <span>Salin tautan</span>
+            </button>
+          </div>
+
+          <button id="btn-share" class="btn accent-btn btn-block" type="button" hidden>
+            <span>Bagikan tautan</span>
+          </button>
+        </div>
+
+        <div id="photo-mode" class="share-box" hidden>
+          <strong id="photo-mode-title">Video belum terhubung</strong>
+          <p class="hero-desc">Kalian bisa tetap berfoto tanpa suara. Pratinjau diperbarui beberapa kali per detik. Server meneruskan gambar terenkripsi setelah kalian berdua setuju.</p>
+          <button id="btn-photo-mode" class="btn primary" type="button">Gunakan Mode Foto</button>
+        </div>
+
+        <figure class="camera-preview-card">
+          <div class="preview-video-wrapper">
+            <video id="video-local-wait" autoplay playsinline muted></video>
+            <div class="preview-tag">Kamera kamu</div>
+          </div>
+        </figure>
+
+        <div class="waiting-footer">
+          <button id="btn-cancel" class="btn ghost danger" type="button">
+            <span>Batalkan sesi</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PHOTOBOOTH STUDIO VIEW -->
+    <section id="view-booth" class="view-panel booth-panel" hidden>
+      <div class="booth-studio">
+        <!-- Dual Camera Stage -->
+        <div id="stage" class="stage" data-role="host">
+          <figure id="fig-local" class="camera-card">
+            <video id="video-local" autoplay playsinline muted></video>
+            <div class="cam-badge cam-badge-local">
+              <span class="cam-dot live"></span> Kamu
+            </div>
+          </figure>
+
+          <figure id="fig-remote" class="camera-card">
+            <video id="video-remote" autoplay playsinline></video>
+            <canvas id="photo-remote" hidden></canvas>
+            <div class="cam-badge cam-badge-remote">
+              <span class="cam-dot peer"></span> Teman<span id="peer-route"></span>
+            </div>
+          </figure>
+
+          <!-- Big Countdown Shutter Flash Overlay -->
+          <div id="overlay" class="overlay" hidden aria-live="assertive">
+            <div class="overlay-content">
+              <span id="overlay-text"></span>
+            </div>
+          </div>
+          <div id="flash" class="flash"></div>
+        </div>
+
+        <!-- Studio Control Deck -->
+        <div id="booth-controls" class="studio-deck card">
+          <button id="browse-booth" class="browse-link" type="button">Lihat semua pilihan ↗</button>
+          <!-- Segmented Tab Navigation -->
+          <div class="deck-tabs" role="tablist" aria-label="Kategori Pengaturan Studio">
+            <button type="button" class="deck-tab active" data-tab="tab-theme" role="tab" aria-selected="true">
+              <span class="tab-icon"><svg class="icon icon-frame" aria-hidden="true"><use href="#icon-frame"/></svg></span> Tema
+            </button>
+            <button type="button" class="deck-tab" data-tab="tab-filter" role="tab" aria-selected="false">
+              <span class="tab-icon"><svg class="icon icon-palette" aria-hidden="true"><use href="#icon-palette"/></svg></span> Filter
+            </button>
+            <button type="button" class="deck-tab" data-tab="tab-face" role="tab" aria-selected="false">
+              <span class="tab-icon"><svg class="icon icon-sparkles" aria-hidden="true"><use href="#icon-sparkles"/></svg></span> <span>Efek<span class="tab-detail"> wajah</span></span> <span id="face-status-badge" class="tab-ai-pill">AI</span>
+            </button>
+            <button type="button" class="deck-tab" data-tab="tab-layout" role="tab" aria-selected="false">
+              <span class="tab-icon"><svg class="icon icon-layout" aria-hidden="true"><use href="#icon-layout"/></svg></span> Layout
+            </button>
+            <button type="button" class="deck-tab" data-tab="tab-poses" role="tab" aria-selected="false">
+              <span class="tab-icon"><svg class="icon icon-timer" aria-hidden="true"><use href="#icon-timer"/></svg></span> <span>Waktu<span class="tab-detail"> &amp; pose</span></span>
+            </button>
+          </div>
+
+          <!-- Tab Content Views -->
+          <div class="deck-content">
+            <!-- 1. Tema Frame -->
+            <div id="tab-theme" class="tab-pane active" role="tabpanel">
+              <div class="chip-carousel">
+                <div id="theme-options" class="chip-rack" role="radiogroup" aria-label="Tema Frame"></div>
+              </div>
+            </div>
+
+            <!-- 2. Filter Warna -->
+            <div id="tab-filter" class="tab-pane" role="tabpanel" hidden>
+              <div class="chip-carousel">
+                <div id="filter-options" class="chip-rack" role="radiogroup" aria-label="Filter Warna"></div>
+              </div>
+            </div>
+
+            <!-- 3. Efek Wajah -->
+            <div id="tab-face" class="tab-pane" role="tabpanel" hidden>
+              <p class="face-note">Efek hanya untuk kameramu. Temanmu bebas memilih sendiri.</p>
+              <div class="chip-carousel">
+                <div id="face-options" class="chip-rack" role="radiogroup" aria-label="Efek Wajah AI"></div>
+              </div>
+            </div>
+
+            <!-- 4. Layout Format Strip -->
+            <div id="tab-layout" class="tab-pane" role="tabpanel" hidden>
+              <div class="chip-carousel">
+                <div id="layout-options" class="chip-rack" role="radiogroup" aria-label="Format Strip"></div>
+              </div>
+            </div>
+
+            <!-- 5. Pose & Hitung Mundur -->
+            <div id="tab-poses" class="tab-pane" role="tabpanel" hidden>
+              <div class="settings-subgrid">
+                <div class="subgrid-col">
+                  <span class="subgrid-label">Jumlah Pose:</span>
+                  <div id="poses-options" class="chip-rack compact" role="radiogroup" aria-label="Jumlah Pose"></div>
+                </div>
+                <div class="subgrid-col">
+                  <span class="subgrid-label">Timer Hitung Mundur:</span>
+                  <div id="countdown-options" class="chip-rack compact" role="radiogroup" aria-label="Hitung Mundur"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Shutter Action Bar -->
+        <div class="studio-bottom-bar">
+          <div class="progress-pill-wrapper">
+            <div id="progress" class="progress-pill">Siap berfoto? Atur gaya kalian lalu tekan tombol Mulai.</div>
+          </div>
+
+          <div class="shutter-action-dock">
+            <button id="btn-mic" class="dock-btn mic-btn active" type="button" aria-pressed="true" title="Nyalakan/Matikan Mikrofon">
+              <span class="btn-icon"><svg class="icon icon-mic" aria-hidden="true"><use href="#icon-mic"/></svg><svg class="icon icon-mute" aria-hidden="true"><use href="#icon-mute"/></svg></span>
+              <span class="btn-text">Mic nyala</span>
+            </button>
+
+            <button id="btn-start" class="dock-btn shutter-btn glow-shutter" type="button" title="Mulai sesi foto">
+              <span class="shutter-ring"></span>
+              <span class="shutter-icon"><svg class="icon icon-camera" aria-hidden="true"><use href="#icon-camera"/></svg></span>
+              <span class="shutter-text">Mulai foto</span>
+            </button>
+
+            <button id="btn-leave" class="dock-btn leave-btn" type="button" title="Keluar dari sesi ini">
+              <span class="btn-icon"><svg class="icon icon-exit" aria-hidden="true"><use href="#icon-exit"/></svg></span>
+              <span class="btn-text">Keluar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RESULT & STUDIO EDITOR VIEW -->
+    <section id="view-result" class="view-panel result-panel" hidden>
+      <div class="result-container card">
+        <div class="result-header">
+          <span class="result-badge-icon"><svg class="icon icon-sparkles" aria-hidden="true"><use href="#icon-sparkles"/></svg></span>
+          <h2 class="result-title">Foto kalian sudah siap!</h2>
+          <p class="hero-desc">Sesuaikan tampilan, hias dengan stiker, lalu unduh foto kalian.</p>
+        </div>
+
+        <!-- Retake Bar with Live Thumbnails -->
+        <div class="retake-studio-section">
+          <div class="retake-header-row">
+            <span class="section-badge-label">Ulangi pose</span>
+            <span class="section-badge-hint">Pilih foto yang ingin kalian ulangi</span>
+          </div>
+          <div id="retake-options" class="retake-thumbs-carousel" role="group" aria-label="Pilihan pose untuk diulangi"></div>
+        </div>
+
+        <!-- Layout & Theme Live Customizer -->
+        <div class="customizer-box">
+          <button id="browse-result" class="browse-link" type="button">Bandingkan bingkai &amp; layout ↗</button>
+          <div class="customizer-item">
+            <span class="customizer-label">Layout</span>
+            <div id="result-layout-options" class="chip-rack compact" role="radiogroup" aria-label="Format Strip Hasil"></div>
+          </div>
+
+          <div class="customizer-item">
+            <span class="customizer-label">Tema</span>
+            <div class="chip-carousel">
+              <div id="result-theme-options" class="chip-rack compact" role="radiogroup" aria-label="Tema Frame Hasil"></div>
+            </div>
+          </div>
+
+          <div class="customizer-grid">
+            <div class="title-field-group">
+              <label id="strip-title-label" for="input-strip-title" class="customizer-label">Judul strip</label>
+              <input type="text" id="input-strip-title" class="title-input" placeholder="Contoh: Besties Forever ♡" maxlength="32">
+            </div>
+
+            <div class="title-field-group" id="artist-group" hidden>
+              <label for="input-artist" class="customizer-label">Nama artis</label>
+              <input type="text" id="input-artist" class="title-input" placeholder="Kamu &amp; Aku" maxlength="40">
+            </div>
+            <div class="date-toggle-group">
+              <label class="toggle-switch-wrapper">
+                <input type="checkbox" id="check-show-date" checked>
+                <span class="switch-pill"></span>
+                <span class="switch-text">Tampilkan tanggal</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Photo Strip Display with Interactive Sticker Overlay -->
+        <div class="strip-stage">
+          <div class="strip-frame" id="strip-wrapper">
+            <canvas id="strip-preview" class="strip-image"></canvas>
+            <div id="editor-overlay" class="editor-overlay" aria-label="Kanvas stiker dan teks"></div>
+          </div>
+        </div>
+
+        <!-- Sticker & Text Studio Tools -->
+        <div class="editor-deck">
+          <div class="editor-deck-row">
+            <span class="editor-section-label">Stiker</span>
+            <div class="sticker-carousel">
+              <div id="editor-palette" class="emoji-palette" role="group" aria-label="Pilihan stiker emoji"></div>
+            </div>
+          </div>
+
+          <div class="editor-deck-row">
+            <span class="editor-section-label">Teks</span>
+            <div class="text-input-toolbar">
+              <input type="text" id="editor-text-input" class="text-tool-input" aria-label="Teks untuk ditempel" placeholder="Tulis teks kenangan..." maxlength="28">
+              <select id="editor-font-select" class="font-select" aria-label="Pilih font teks">
+                <option value="sans-serif">Modern Sans</option>
+                <option value="cursive">Cursive Santai</option>
+                <option value="serif">Elegan Serif</option>
+                <option value="monospace">Retro Mono</option>
+              </select>
+              <div id="editor-color-options" class="color-picker-row" role="radiogroup" aria-label="Warna teks"></div>
+              <button type="button" id="btn-add-text" class="btn primary-sm">
+                <span>Tambah Teks</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Item Floating Controls -->
+          <div id="editor-selected-controls" class="selected-control-bar" hidden>
+            <div class="selected-control-header">
+              <span class="selected-badge">Geser item di foto atau atur di sini</span>
+              <button type="button" id="btn-delete-item" class="btn danger-mini">
+                <span>Hapus</span>
+              </button>
+            </div>
+            <div class="selected-sliders">
+              <label class="slider-field">
+                <span>Ukuran:</span>
+                <input type="range" id="slider-size" min="4" max="25" step="0.5" value="10">
+              </label>
+              <label class="slider-field">
+                <span>Rotasi:</span>
+                <input type="range" id="slider-rotate" min="-180" max="180" step="5" value="0">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Final Actions -->
+        <div class="result-action-bar">
+          <button id="btn-download" class="btn primary btn-lg glow" type="button">
+            <span class="btn-icon"><svg class="icon icon-download" aria-hidden="true"><use href="#icon-download"/></svg></span>
+            <span>Unduh strip HD</span>
+          </button>
+          <button id="btn-download-all" class="btn secondary-btn" type="button">
+            <span class="btn-icon"><svg class="icon icon-download" aria-hidden="true"><use href="#icon-download"/></svg></span>
+            <span>Unduh per foto</span>
+          </button>
+          <button id="btn-again" class="btn outline-btn" type="button">
+            <span class="btn-icon"><svg class="icon icon-retry" aria-hidden="true"><use href="#icon-retry"/></svg></span>
+            <span>Foto lagi</span>
+          </button>
+          <button id="btn-exit" class="btn ghost danger" type="button">
+            <span class="btn-icon"><svg class="icon icon-exit" aria-hidden="true"><use href="#icon-exit"/></svg></span>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="toast-pill">Aplikasi ini membutuhkan JavaScript aktif di browser.</p></noscript>
+</body>
+</html>
