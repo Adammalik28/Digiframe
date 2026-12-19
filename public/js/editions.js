@@ -143,6 +143,57 @@ function bow(ctx, x, y, size) {
 }
 
 export const EDITIONS = {
+  aurora: edition({
+    label: 'Aurora', title: 'Northern Lights', colors: ['#101333','#23346b','#172040'], ink: '#eefffe', edge: '#8af6e1',
+    font: 'italic bold 76px Georgia, serif', radius: 22,
+    pattern(ctx,w,h) {
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0,h*i/3);
+        ctx.bezierCurveTo(w*0.4,h*(i+1)/3,w*0.55,h*i/3,w,h*(i+1)/3);
+        ctx.lineWidth = 156;
+        ctx.strokeStyle = ['#24edba44','#9a7aff66','#509cff55'][i];
+        ctx.stroke();
+      }
+      for (let i = 0; i < w*h/4500; i++) stamp(ctx,'#e7ffffaa',i*193%w,i*251%h,2+i%8);
+    },
+  }),
+  picnic: edition({
+    label: 'Piknik Stroberi', title: 'Strawberry Picnic', colors: ['#fff5e7','#ffe4dc'], ink: '#8f1933', edge: '#ba3146', radius: 24,
+    pattern(ctx,w,h) {
+      ctx.fillStyle = '#f47a8233';
+      for (let x = 0; x < w; x += 72) ctx.fillRect(x,0,36,h);
+      for (let y = 0; y < h; y += 72) ctx.fillRect(0,y,w,36);
+    },
+  }),
+  denim: edition({
+    label: 'Denim Club', title: 'DENIM CLUB', colors: ['#173757','#375780','#132f4c'], ink: '#fff4dc', edge: '#eed19b',
+    font: '900 80px Inter, sans-serif', radius: 16,
+    pattern(ctx,w,h) {
+      for (let x = -h; x < w; x += 14) line(ctx,'#a3caff24',3,x,0,x+h,h);
+      ctx.setLineDash([15,10]);
+      for (const pad of [12,24]) {
+        ctx.strokeStyle = '#eab878';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(pad,pad,w-2*pad,h-2*pad);
+      }
+    },
+  }),
+  botanica: edition({
+    label: 'Herbarium', title: 'Herbarium', colors: ['#f8efd6','#daebcd'], ink: '#264435', edge: '#436b49', radius: 4,
+    pattern(ctx,w,h) {
+      for (const x of [18,w-18]) {
+        line(ctx,'#7a9562',3,x,0,x,h);
+        for (let y = 24; y < h; y += 35) {
+          ctx.fillStyle = '#628458';
+          ctx.beginPath();
+          ctx.ellipse(x+8,y,6,15,0.62,0,pi*2);
+          ctx.ellipse(x-8,y+15,6,15,-0.62,0,pi*2);
+          ctx.fill();
+        }
+      }
+    },
+  }),
   about_you: edition({
     label: 'About You', title: 'About You', colors: ['#121315', '#383a3a', '#111214'],
     edge: '#eeeae1', radius: 0, footerHeight: 196,
@@ -425,6 +476,39 @@ function emblem(ctx, motif) {
     ctx.stroke(p);
   }
   switch (motif) {
+    case 'volley':
+      circle(ctx,dark,0,0,49);
+      circle(ctx,'#fffbef',0,0,45);
+      for (let i = 0; i < 3; i++) {
+        path('M0 0 Q-9 -32 22 -39 Q43 -28 45 -8 Q18 -17 0 0Z', i === 0 ? '#ed6642' : '#23b8aa');
+        path('M14 -7 Q15 -25 35 -27',null);
+        ctx.rotate(2*pi/3);
+      }
+      break;
+    case 'spy':
+      path('M0 -52 L54 0 0 52 -54 0Z','#f5c982');
+      path('M-43 0 Q0 -43 43 0 Q0 43 -43 0Z','#fff5ea');
+      circle(ctx,dark,0,0,18);
+      stamp(ctx,'#f5c982',0,0,14);
+      break;
+    case 'soccer':
+      circle(ctx,dark,0,0,49);
+      circle(ctx,'#eaf7ff',0,0,45);
+      path('M0 -22 L21 -7 13 18 -13 18 -21 -7Z',dark);
+      for (let i = 0; i < 5; i++) {
+        line(ctx,dark,3,0,-21,0,-45);
+        path('M-14 -43 L0 -35 14 -43 Q0 -47 -14 -43Z',dark);
+        ctx.rotate(2*pi/5);
+      }
+      break;
+    case 'wand':
+      path('M-6 0 H6 V52 H-6Z','#ffb4d9','#9a4717');
+      circle(ctx,'#ffee85',0,-12,41);
+      circle(ctx,'#ef6896',0,-12,34);
+      ctx.translate(0,-12);
+      ctx.rotate(-pi/2);
+      stamp(ctx,'#fff7ac',0,0,35,5);
+      break;
     case 'leaf':
       path('M-52 -30 Q0 -40 52 -30 V30 Q0 40 -52 30Z', '#d0d8e6');
       for (const x of [-42, 42]) for (const y of [-19, 0, 19]) circle(ctx, dark, x, y, 3);
@@ -519,6 +603,30 @@ function rays(ctx, w, h, color) {
 }
 
 export const ANIME = {
+  haikyu: anime('Haikyu!!', 'K A R A S U N O', ['#161926','#323d57','#161926'], '#ffac53', '#fb8d23', ['volley','volley'],
+    (ctx,w,h,color) => {
+      for (let x = 12; x < w; x += 58) line(ctx,color,3,x,0,x,h);
+      for (let y = 12; y < h; y += 58) line(ctx,color,3,0,y,w,y);
+    }),
+  spy_family: anime('Spy × Family', 'F O R G E R', ['#164540','#458674','#233232'], '#ffdfab', '#ffcccb', ['spy','spy'],
+    (ctx,w,h,color) => {
+      for (let y = 0; y < h; y += 80)
+        for (let x = y%160; x < w; x += 160) stamp(ctx,color,x,y,31);
+    }),
+  blue_lock: anime('Blue Lock', 'S T R I K E R', ['#101947','#1056bd','#061334'], '#6aeaff', '#79baff', ['soccer','soccer'],
+    (ctx,w,h,color) => {
+      for (let x = -h; x < w; x += 140) line(ctx,color,24,x,0,x+h,h);
+    }),
+  cardcaptor: anime('Cardcaptor Sakura', 'C L O W   C A R D S', ['#9b355b','#ff91ac','#9f4674'], '#ffe884', '#ffd5bd', ['wand','wand'],
+    (ctx,w,h,color) => {
+      for (let r = 40; r < w+h; r += 50) {
+        ctx.beginPath();
+        ctx.arc(w/2,h/2,r,0,2*pi);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+    }),
   naruto: anime('Naruto', 'K O N O H A', ['#bc390e','#ff8b24','#732322'], '#ffdc73', '#592032', ['leaf','blade'], rays),
   one_piece: anime('One Piece', 'G R A N D   L I N E', ['#09365e','#158aaa','#073152'], '#ffdc83', '#80eeff', ['hat','anchor'],
     (ctx, w, h, color) => {

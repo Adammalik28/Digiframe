@@ -86,7 +86,6 @@ export class FaceTracker {
   #lastFrameTime = 0;
   #effectId = 'none';
   #tracks = [];
-  #failed = false;
   #status = 'idle';
   onStatus = null;
 
@@ -110,10 +109,9 @@ export class FaceTracker {
 
   setEffect(id) {
     this.#effectId = Object.hasOwn(FACE_EFFECTS, id) ? id : 'none';
-    if (this.#effectId !== 'none' && !this.#landmarker && !this.#loading && !this.#failed) {
+    if (this.#effectId !== 'none' && !this.#landmarker && !this.#loading) {
       this.init().catch((err) => {
         console.warn('FaceLandmarker gagal dimuat:', err);
-        this.#failed = true;
         this.#setStatus('failed');
       });
     }
@@ -181,16 +179,19 @@ export class FaceTracker {
     }
 
     if (!DRAW[this.#effectId]) return;
-    const k = 1 - Math.exp(-dt / SMOOTH_TAU_MS);
+
     for (const track of this.#tracks) {
-      step(track, k);
+      // Redam getaran kecil, susul gerakan cepat tanpa menunggu beberapa frame.
+      const travel = Math.hypot(track.target.cx-track.cx, track.target.cy-track.cy, track.target.s-track.s);
+      const tau = SMOOTH_TAU_MS / (1 + Math.min(4, 14*travel/track.s));
+      step(track, 1 - Math.exp(-dt / tau));
       const lost = now - track.lastSeen;
-      const targetAlpha = lost > LOST_FADE_MS ? 0 : 1;
-      track.alpha += (targetAlpha - track.alpha) * Math.min(1, dt / 120);
-      if (track.alpha < 0.02) continue;
+      // Tampil penuh sejak deteksi pertama, termasuk pada kamera ber-FPS rendah.
+      const alpha = Math.min(1, (LOST_DROP_MS - lost) / (LOST_DROP_MS - LOST_FADE_MS));
+      if (alpha <= 0) continue;
 
       ctx.save();
-      ctx.globalAlpha = track.alpha;
+      ctx.globalAlpha = alpha;
       ctx.translate(track.cx, track.cy);
       ctx.rotate(track.angle);
       ctx.scale(track.s, track.s);
@@ -221,7 +222,7 @@ export class FaceTracker {
         best.lastSeen = now;
         unmatched.delete(best);
       } else {
-        this.#tracks.push({ ...clonePose(m), target: m, lastSeen: now, alpha: 0 });
+        this.#tracks.push({ ...clonePose(m), target: m, lastSeen: now });
       }
     }
     this.#tracks = this.#tracks.filter((t) => now - t.lastSeen < LOST_DROP_MS);
@@ -230,7 +231,7 @@ export class FaceTracker {
 
 /* ---------- Geometri wajah ---------- */
 
-function measure(lms, w, h, mirrored) {
+export function measure(lms, w, h, mirrored) {
   if (!lms || lms.length < 400) return null;
   const P = (i) => ({ x: (mirrored ? 1 - lms[i].x : lms[i].x) * w, y: lms[i].y * h });
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -361,7 +362,7 @@ function drawFlower(ctx, x, y, r, color, rot) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
-  ctx.fillStyle = color;
+  ctx.fillStyle = rg(ctx,0,0,0,r,[[0,'#d83e63'],[0.48,color],[1,'#fff7ed']]);
   ctx.strokeStyle = 'rgba(120, 40, 80, 0.18)';
   ctx.lineWidth = r * 0.06;
   for (let k = 0; k < 5; k++) {
@@ -393,101 +394,152 @@ function drawLeaf(ctx, x, y, len, rot) {
 
 /* ---------- Efek ---------- */
 
+// Jalur aksesori dalam satuan wajah. Simpan geometri yang dipakai tiap frame.
+const paths = new Map();
+function detail(ctx, data, fill, stroke, width = 0.012) {
+  if (!paths.has(data)) paths.set(data, new Path2D(data));
+  const path = paths.get(data);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill(path);
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke(path);
+  }
+}
+
+function fitHead(ctx, p, offset) {
+  const width = headWidth(p);
+  const middle = (p.edgeL.x + p.edgeR.x)/2;
+  ctx.translate((p.fore.x + middle)/2, p.fore.y + offset);
+  ctx.scale(width / 1.6, Math.max(0.8, Math.min(1.2, (p.chin.y-p.fore.y)/1.9)));
+}
+
+function cheekPair(ctx, p, paint) {
+  for (const [side, cheek, edge] of [[-1,p.cheekL,p.edgeL],[1,p.cheekR,p.edgeR]]) {
+    ctx.save();
+    ctx.translate(cheek.x, cheek.y-0.06);
+    const width = Math.max(0.48, Math.min(1.1, (edge.x-p.nose.x)*side/0.8));
+    ctx.scale(width*side, 1);
+    paint();
+    ctx.restore();
+  }
+}
+
 const DRAW = {
   ninja(ctx, p) {
-    const half = headWidth(p)/2;
-    ctx.save();
-    ctx.translate(p.fore.x, p.fore.y + 0.12);
-    rrect(ctx, -half, -0.14, half*2, 0.28, 0.08);
-    ctx.fillStyle = '#182346';
-    ctx.fill();
-    rrect(ctx, -0.37, -0.12, 0.74, 0.24, 0.04);
-    ctx.fillStyle = lg(ctx,0,-0.12,0,0.12,[[0,'#808aab'],[0.5,'#fff'],[1,'#99a3bf']]);
-    ctx.fill();
-    ctx.fillStyle = '#212940';
-    for (const x of [-0.32, 0.32]) for (const y of [-0.07, 0, 0.07]) {
+    fitHead(ctx, p, 0.055);
+    ctx.scale(1.13, 1.06);
+    const cloth = lg(ctx,0,-0.2,0,0.22,[[0,'#0b1226'],[0.35,'#425583'],[0.7,'#1a2949'],[1,'#070c19']]);
+    detail(ctx,'M-.84 -.13 Q0 -.29 .84 -.13 L.8 .21 Q0 .11 -.8 .21Z',cloth,'#101626');
+    detail(ctx,'M-.8 .21 Q0 .11 .8 .21 L.79 .27 Q0 .15 -.79 .27Z','#351c2550');
+    detail(ctx,'M-.83 .05 L-.37 -.05 -.82 .11 M.83 .01 L.33 .09 .82 .11','#060c2855');
+    const metal = lg(ctx,-0.45,-0.15,0.45,0.12,[[0,'#55617a'],[0.22,'#e5f5ff'],[0.41,'#899ab2'],[0.68,'#faffff'],[1,'#63718a']]);
+    detail(ctx,'M-.45 -.138 Q0 -.2 .45 -.138 Q.5 -.13 .49 .09 Q.49 .145 .43 .14 Q0 .105 -.43 .14 Q-.49 .145 -.49 .09 Q-.5 -.13 -.45 -.138Z',metal,'#091325',0.02);
+    detail(ctx,'M-.42 -.124 Q0 -.18 .42 -.124',null,'#ffffffcf');
+    for (const x of [-0.411, 0.411]) for (const y of [-0.08,0,0.08]) {
       ctx.beginPath();
-      ctx.arc(x,y,0.014,0,2*Math.PI);
+      ctx.arc(x,y,0.023,0,Math.PI*2);
+      ctx.fillStyle = rg(ctx,x,y,0,0.023,[[0,'#fff'],[1,'#283147']],x-0.01,y-0.01);
       ctx.fill();
     }
-    sparklePath(ctx,0,0,0.105);
-    ctx.fill();
-    ctx.restore();
+    detail(ctx,'M.135 -.12 L.073 -.072 C-.044 -.15 -.098 -.042 -.146 .073 L.03 .083 C.16 .08 .133 -.093 .024 -.06 C-.048 -.039 -.01 .063 .031 .026 Q.063 .015 .034 -.015',null,'#1c263b',0.023);
   },
 
   straw(ctx, p) {
+    fitHead(ctx, p, -0.095);
+    ctx.scale(1.16, 1.24);
+    const weave = lg(ctx,-0.83,0,0.86,0,[[0,'#924310'],[0.2,'#e1a044'],[0.4,'#ffe596'],[0.76,'#e4a33f'],[1,'#723011']]);
+    detail(ctx,'M-.82 0 C-.82 -1.01 .82 -1.01 .82 0Z',weave,'#733713',0.017);
     ctx.save();
-    ctx.translate(p.fore.x, p.fore.y);
-    ctx.scale(headWidth(p)/1.36, 1);
-    ctx.lineWidth = 0.028;
-    ctx.strokeStyle = '#773a18';
-    ctx.fillStyle = '#ffcd58';
-    ctx.beginPath();
-    ctx.arc(0,0,0.63,Math.PI,2*Math.PI);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#da2837';
-    ctx.fillRect(-0.61,-0.21,1.22,0.2);
-    ctx.beginPath();
-    ctx.ellipse(0,0,1.02,0.14,0,0,2*Math.PI);
-    ctx.fillStyle = '#ffe499';
-    ctx.fill();
-    ctx.stroke();
+    ctx.strokeStyle = '#99500966';
+    ctx.lineWidth = 0.014;
+    ctx.setLineDash([0.034,0.024]);
+    for (let i = 0; i < 8; i++) {
+      const y = -0.68 + i*0.061;
+      const w = 0.79*Math.sqrt(1-(y/0.76)**2);
+      ctx.beginPath();
+      ctx.moveTo(-w,y);
+      ctx.quadraticCurveTo(0,y-0.084,w,y);
+      ctx.stroke();
+    }
     ctx.restore();
+    detail(ctx,'M-.771 -.284 Q0 -.18 .771 -.284 L.82 -.01 Q0 .18 -.82 -.01Z',
+      lg(ctx,-0.78,0,0.8,0,[[0,'#6c1013'],[0.32,'#ff5141'],[0.65,'#dc2620'],[1,'#6e1011']]),'#9a2b16');
+    detail(ctx,'M-.76 -.265 Q0 -.163 .76 -.265',null,'#ff9b6a');
+    detail(ctx,'M-.78 .1 Q0 .23 .78 .1 L.72 .28 Q0 .19 -.72 .28Z','#57231252');
+    detail(ctx,'M-.79 -.061 C-2 .018 -1.46 .216 0 .18 C1.46 .216 2 .018 .79 -.061 Q0 .13 -.79 -.061Z',weave,'#703210',0.023);
+    detail(ctx,'M-1.26 .052 Q0 .255 1.26 .052',null,'#fff2b9',0.023);
+    detail(ctx,'M-1.25 .096 Q0 .21 1.25 .096',null,'#a35720');
   },
 
   whiskers(ctx, p) {
-    ctx.lineWidth = 0.026;
-    ctx.strokeStyle = '#392028';
-    for (const [side, cheek] of [[-1,p.cheekL],[1,p.cheekR]]) {
+    cheekPair(ctx,p,()=>{
+      ctx.globalCompositeOperation = 'multiply';
       for (let i = -1; i <= 1; i++) {
+        ctx.save();
+        ctx.translate(-0.135, i*0.065);
+        ctx.rotate(i*0.19-0.1);
+        detail(ctx,'M0 0 Q.2 -.046 .375 -.026 Q.18 .025 0 0Z','#462325d9');
+        ctx.restore();
+      }
+    });
+  },
+
+  sakura(ctx, p) {
+    for (const [edge,side] of [[p.edgeL,-1],[p.edgeR,1]]) {
+      const x = edge.x - side*0.05;
+      const y = p.fore.y*0.55;
+      drawLeaf(ctx,x+side*0.08,y-0.15,0.25,-side*0.92);
+      drawFlower(ctx,x-side*0.13,y-0.17,0.11,'#ffb7ce',0.45);
+      drawFlower(ctx,x,y,0.18,'#ee598a',0.25);
+      for (let i = 0; i < 3; i++) {
+        const cy = y+0.2+i*0.063;
         ctx.beginPath();
-        ctx.moveTo(cheek.x-side*0.1, cheek.y+i*0.065);
-        ctx.lineTo(cheek.x+side*0.18, cheek.y+i*0.13-0.04);
-        ctx.stroke();
+        ctx.arc(x,cy,0.031,0,Math.PI*2);
+        ctx.fillStyle = rg(ctx,x,cy,0,0.031,[[0,'white'],[1,'#c88654']],x-0.01,cy-0.01);
+        ctx.fill();
       }
     }
   },
 
-  sakura(ctx, p) {
-    for (const edge of [p.edgeL,p.edgeR]) {
-      drawFlower(ctx, edge.x, edge.y-0.27, 0.16, '#ff83b5', 0.5);
-      drawFlower(ctx, edge.x*0.82, edge.y-0.43, 0.1, '#ffd7ed', 0);
-    }
-  },
-
-  lightning(ctx, p) {
-    for (const cheek of [p.cheekL,p.cheekR]) {
-      ctx.save();
-      ctx.translate(cheek.x,cheek.y);
-      ctx.beginPath();
-      ctx.moveTo(0,-0.16);
-      for (const [x,y] of [[-0.11,0.03],[-0.02,0.03],[-0.07,0.18],[0.11,-0.04],[0.03,-0.04],[0.09,-0.16]]) ctx.lineTo(x,y);
-      ctx.closePath();
-      ctx.strokeStyle = '#a44a17';
-      ctx.lineWidth = 0.032;
-      ctx.stroke();
-      ctx.fillStyle = '#ffef53';
+  lightning(ctx,p) {
+    cheekPair(ctx,p,()=>{
+      const gold = lg(ctx,0,-0.16,0,0.16,[[0,'#fff5a0'],[0.4,'#ffab0a'],[0.5,'#fffdd5'],[1,'#ed7100']]);
+      detail(ctx,'M0 -.16 L-.11 .03 -.02 .03 -.07 .18 .11 -.04 .03 -.04 .09 -.16Z',gold,'#ac5816',0.014);
+      detail(ctx,'M0 -.16 L-.11 .03 -.02 .03',null,'#fffbc1');
+      sparklePath(ctx,0.12,-0.13,0.054);
+      ctx.fillStyle = '#fff';
       ctx.fill();
-      ctx.restore();
-    }
+    });
   },
 
-  pirate(ctx, p) {
+  pirate(ctx,p) {
     const eye = p.eyeL;
-    ctx.strokeStyle = '#241c2a';
-    ctx.lineWidth = 0.065;
     ctx.beginPath();
-    ctx.moveTo(p.edgeL.x, p.edgeL.y+0.1);
+    ctx.moveTo(p.edgeL.x,0.095);
     ctx.lineTo(eye.x,eye.y);
-    ctx.lineTo(p.edgeR.x,p.fore.y+0.12);
+    ctx.lineTo(p.edgeR.x,p.fore.y+0.08);
+    ctx.strokeStyle = '#201926';
+    ctx.lineWidth = 0.075;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(eye.x, eye.y, 0.25, 0.2, -0.2, 0, Math.PI*2);
-    ctx.fillStyle = '#241c2a';
-    ctx.fill();
-    sparklePath(ctx,eye.x,eye.y,0.13);
-    ctx.fillStyle = '#ffda78';
+    ctx.strokeStyle = '#645163';
+    ctx.lineWidth = 0.014;
+    ctx.stroke();
+    ctx.translate(eye.x,eye.y);
+    ctx.rotate(-0.17);
+    const leather = rg(ctx,0,0,0,0.34,[[0,'#635363'],[0.55,'#312639'],[1,'#0c0913']],-0.12,-0.15);
+    const patch = 'M-.29 -.12 Q-.29 -.21 0 -.21 Q.29 -.21 .29 -.12 Q.28 .24 0 .24 Q-.28 .24 -.29 -.12Z';
+    detail(ctx,patch,leather,'#18131e',0.034);
+    ctx.scale(0.89,0.88);
+    ctx.setLineDash([0.022,0.018]);
+    detail(ctx,patch,null,'#d3ae73');
+    ctx.setLineDash([]);
+    detail(ctx,'M.07 -.14 A.16 .16 0 1 0 .14 .08 A.14 .14 0 0 1 .07 -.14Z','#ffcb67');
+    sparklePath(ctx,0.085,-0.04,0.082);
+    ctx.fillStyle = '#fff3bd';
     ctx.fill();
   },
 
@@ -1090,6 +1142,7 @@ const DRAW = {
       ctx.closePath();
       ctx.fillStyle = lg(ctx, 0, y, 0, y + lh, [[0, 'rgba(18, 16, 28, 0.96)'], [1, 'rgba(70, 40, 90, 0.92)']]);
       ctx.fill();
+      ctx.stroke();
       ctx.save();
       ctx.clip();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
@@ -1101,7 +1154,6 @@ const DRAW = {
       ctx.closePath();
       ctx.fill();
       ctx.restore();
-      ctx.stroke();
     }
   },
 
@@ -1218,5 +1270,11 @@ const DRAW = {
 
 // Galeri dan kamera memakai ilustrasi yang sama dalam koordinat wajah.
 export function drawEffect(ctx, id, points, time, scale) {
-  DRAW[id]?.(ctx, points, time, scale);
+  if (!Object.hasOwn(DRAW, id)) return;
+  ctx.save();
+  try {
+    DRAW[id](ctx, points, time, scale);
+  } finally {
+    ctx.restore();
+  }
 }

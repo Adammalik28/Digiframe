@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Photobooth Berdua — Foto Bersama dari Dua Perangkat</title>
-  <meta name="description" content="Photobooth online berdua real-time dengan WebRTC. Dilengkapi 34 filter, 36 efek wajah AI, 28 bingkai, dan stiker interaktif.">
+  <meta name="description" content="Photobooth online berdua real-time dengan WebRTC. Dilengkapi 34 filter, 36 efek wajah AI, 36 bingkai, dan stiker interaktif.">
   <meta name="theme-color" content="#fffaf9">
   <link rel="icon" href="images/camera.svg">
   <link rel="stylesheet" href="css/style.css">
@@ -85,11 +85,12 @@
       <div class="gallery-picker">
         <div class="gallery-tabs">
           <button data-category="theme">Bingkai</button>
-          <button data-category="anime">Anime</button>
           <button data-category="layout">Layout</button>
           <button data-category="filter">Filter</button>
           <button data-category="face">Efek</button>
         </div>
+        <input id="gallery-search" type="search" placeholder="Cari bingkai, misalnya Naruto atau anime" aria-label="Cari bingkai" autocomplete="off" hidden>
+        <small id="gallery-empty" role="status" hidden>Bingkai tidak ditemukan. Coba kata lain.</small>
         <div id="gallery-list"></div>
         <button class="btn primary btn-block" id="gallery-apply">Pakai pilihan</button>
       </div>
@@ -142,10 +143,10 @@
         </div>
       </div>
       <ul class="features" aria-label="Fitur photobooth">
-        <li><button data-browse="layout"><svg class="icon icon-layout" aria-hidden="true"><use href="#icon-layout"/></svg> 18 pilihan layout</button></li>
+        <li><button data-browse="layout"><svg class="icon icon-layout" aria-hidden="true"><use href="#icon-layout"/></svg> 26 pilihan layout</button></li>
         <li><button data-browse="filter"><svg class="icon icon-palette" aria-hidden="true"><use href="#icon-palette"/></svg> 34 filter warna</button></li>
         <li><button data-browse="face"><svg class="icon icon-sparkles" aria-hidden="true"><use href="#icon-sparkles"/></svg> 36 efek wajah</button></li>
-        <li><button data-browse="theme"><svg class="icon icon-frame" aria-hidden="true"><use href="#icon-frame"/></svg> 28 bingkai</button></li>
+        <li><button data-browse="theme"><svg class="icon icon-frame" aria-hidden="true"><use href="#icon-frame"/></svg> 36 bingkai</button></li>
       </ul>
     </section>
 

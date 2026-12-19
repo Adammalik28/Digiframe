@@ -1809,3 +1809,20 @@ body:has(#gallery[open]) { overflow: hidden; }
   line-height: 1.4;
   color: #765066;
 }
+
+#gallery-search {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: white;
+}
+#gallery-empty { text-align: center; color: var(--muted); }
+#gallery-list[data-group="face"] { grid-template-columns: repeat(3, minmax(0,1fr)); }
+#gallery-list[data-group="face"] canvas { width: 76px; height: 76px; border-radius: 50%; }
+@media (max-width: 480px) {
+  #gallery-list[data-group="face"] canvas { width: 60px; height: 60px; }
+}

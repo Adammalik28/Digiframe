@@ -8,14 +8,16 @@ Dua orang bisa berfoto dari perangkat berbeda dengan hitung mundur serempak. Gun
 
 ## Karakter bingkai
 
-Di galeri dan layar hasil, 21 bingkai menampilkan ilustrasi bergerak. Doomsday memakai dua karakter penjaga orisinal dengan zirah dan mahkota. Tab [**Anime**](docs/anime.png) memuat enam bingkai dengan lambang statis. Bingkai Polos tetap tanpa karakter. Jika perangkat mengaktifkan pengurangan gerakan, pratinjau tampil statis. Unduhan PNG menyertakan ilustrasi dalam pose diam.
+Di galeri dan layar hasil, 25 bingkai menampilkan ilustrasi bergerak. Doomsday memakai dua karakter penjaga orisinal dengan zirah dan mahkota. Cari “anime” di [**Bingkai**](docs/anime.png) untuk menemukan sepuluh tema dengan lambang statis. Bingkai Polos tetap tanpa karakter. Jika perangkat mengaktifkan pengurangan gerakan, pratinjau tampil statis. Unduhan PNG menyertakan ilustrasi dalam pose diam.
+
+[Tinjauan teknis dan prioritas perbaikan](docs/tinjauan.md)
 
 ## Fitur utama
 
-- **28 bingkai** termasuk Naruto, One Piece, Demon Slayer, Dragon Ball, Sailor Moon, Jujutsu Kaisen, [About You](docs/about-you.webp), [Hannah Montana](docs/hannah.webp), Spotify, Avengers: Doomsday, Koran Vintage, Coquette, Tiket Bioskop, K-Pop Photocard, Race Club, Matcha Café, Pixel Love, dan Kartu Pos.
+- **36 bingkai** termasuk Haikyu!!, Spy × Family, Blue Lock, Cardcaptor Sakura, Aurora, Piknik Stroberi, Denim Club, Herbarium, Naruto, One Piece, Demon Slayer, Dragon Ball, Sailor Moon, Jujutsu Kaisen, [About You](docs/about-you.webp), [Hannah Montana](docs/hannah.webp), Spotify, Avengers: Doomsday, Koran Vintage, Coquette, Tiket Bioskop, K-Pop Photocard, Race Club, Matcha Café, Pixel Love, dan Kartu Pos.
 - **34 pilihan filter warna** termasuk Tinta Manga, Chakra, Blue Lagoon, Sakura, Normal, Golden Hour, Teal & Orange, Digicam, Kaset VHS, dan Doom Green.
-- **36 efek wajah** termasuk Ikat Ninja, Topi Jerami, Garis Rubah, Bajak Laut, Pop Star, Moonlight, Anting Mutiara, Pipi Cinta, Jepit Daisy, dan Kucing Neon. Setiap peserta memilih efek sendiri di tab **Efek**. Kamera menggunakan MediaPipe saat efek dipilih.
-- **18 layout** termasuk Duo Bertumpuk, Panorama, Finale, Panel Manga, Fokus Tengah, Album 2×3, Story 9:16 (1080 × 1920), Album 1:1 (1440 × 1440), Sampul, Kartu Kembar, Zigzag, dan Contact Sheet. Jumlah pose menyesuaikan layout.
+- **36 efek wajah** termasuk Ikat Ninja, Topi Jerami, Garis Rubah, Bajak Laut, Pop Star, Moonlight, Anting Mutiara, Pipi Cinta, Jepit Daisy, dan Kucing Neon. Setiap peserta memilih efek sendiri di tab **Efek**. Kamera menggunakan MediaPipe saat efek dipilih. [Galeri efek](docs/efek.png) memakai titik wajah yang telah diukur dari foto contoh.
+- **26 layout** termasuk Feed 4:5, Reel 9:16, Layar 16:9, Triptych, Sorotan Kiri, Jurnal Foto, Mozaik, Buku Foto, Duo Bertumpuk, Panorama, Finale, Panel Manga, Fokus Tengah, Album 2×3, Story 9:16 (1080 × 1920), Album 1:1 (1440 × 1440), Sampul, Kartu Kembar, Zigzag, dan Contact Sheet. Jumlah pose menyesuaikan layout.
 - **Pengaturan bersama** untuk tema, filter warna, layout, jumlah pose, dan hitung mundur.
 - **Kontrol suara terpisah** untuk mikrofon percakapan dan efek suara hitung mundur serta rana.
 - **Foto ulang per pose** tanpa kehilangan pose lain.
@@ -114,11 +116,12 @@ public/
     audio.js             Efek suara hitung mundur dan rana
     app.js               Orkestrator aplikasi, kontrol UI & event handlers
     pipeline.js          Video canvas processing, mirroring selfie, filter warna, face effect
+    sample-faces.js      Titik wajah foto contoh di galeri
     face.js              Deteksi wajah real-time & rendering perhiasan/efek wajah
     settings.js          Sinkronisasi pengaturan live host-authoritative
     frames.js            Katalog dan 10 tema dasar
     characters.js        Ilustrasi dan animasi di sudut bingkai
-    editions.js          18 bingkai tematik dengan dekorasi dan tipografi khusus
+    editions.js          26 bingkai tematik dengan dekorasi dan tipografi khusus
     gallery.js           Galeri di lobi, booth, dan editor hasil
     filters.js           Filter warna live canvas
     layouts.js           Perhitungan grid, strip, dan single pose

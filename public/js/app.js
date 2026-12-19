@@ -117,7 +117,10 @@ async function startCamera() {
     badge.className = `tab-ai-pill ${status}`;
     if (status === 'ready') badge.textContent = 'AI ✨';
     else if (status === 'loading') badge.textContent = 'AI ⏳';
-    else if (status === 'failed') badge.textContent = 'AI ❌';
+    else if (status === 'failed') {
+      badge.textContent = 'AI ❌';
+      if (state.face !== 'none') setStatus('Efek wajah gagal dimuat. Pilih efek lagi untuk mencoba ulang.', 'error');
+    }
     else badge.textContent = 'AI';
   };
 
@@ -769,8 +772,9 @@ const boothUi = {
   },
   async onFinished(pairs, options = {}) {
     state.lastPairs = pairs;
-    const finalTheme = options.theme || state.settings?.values.theme || 'pastel';
-    const finalLayout = options.layout || state.settings?.values.layout || 'strip';
+    const retake = options.retake !== undefined;
+    const finalTheme = (retake && state.resultTheme) || options.theme || state.settings?.values.theme || 'pastel';
+    const finalLayout = (retake && state.resultLayout) || options.layout || state.settings?.values.layout || 'strip';
     state.resultTheme = finalTheme;
     state.resultLayout = finalLayout;
 

@@ -1,5 +1,9 @@
 // Satu pasangan di sudut atas setiap cetakan. Koordinat ilustrasi 100 × 100.
 const styles = {
+  aurora: ['#64eed7', 'moon', 'star'],
+  picnic: ['#ef646f', 'bow', 'flower'],
+  denim: ['#8bbdee', 'cap', 'glasses'],
+  botanica: ['#a8cb80', 'sprout', 'tea'],
   doomsday: ['#76ff97', 'armor', 'oracle'],
   about_you: ['#babcc3', 'record', 'phones'],
   hannah: ['#ff5fce', 'singer', 'star'],

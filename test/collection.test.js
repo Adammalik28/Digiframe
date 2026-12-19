@@ -98,3 +98,29 @@ test('bingkai anime, layout baru dan filter dapat dipakai bersama di dua perangk
     assert.deepEqual(host.values, { theme, layout, filter, poses, countdownSec: 3 });
   }
 });
+
+test('format unggahan tetap presisi termasuk saat footer Spotify lebih tinggi', async () => {
+  const { computeLayout } = await import('../public/js/layouts.js');
+  const { THEMES } = await import('../public/js/frames.js');
+  for (const theme of Object.values(THEMES)) {
+    for (const [id, w, h] of [['feed',1440,1800], ['reel',1080,1920], ['cinema',1920,1080]]) {
+      const spec = computeLayout(id, undefined, theme.footerHeight);
+      assert.deepEqual([spec.width, spec.height], [w, h]);
+    }
+  }
+});
+
+test('pelacakan menjaga sisi wajah dan skala saat kamera dicerminkan', async () => {
+  const { measure } = await import('../public/js/face.js');
+  const landmarks = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5 }));
+  for (const [id, x] of [[33,0.25],[133,0.37],[263,0.75],[362,0.63],[454,0.9],[234,0.1],[1,0.54]]) {
+    landmarks[id].x = x;
+  }
+  for (const mirror of [false,true]) {
+    const { pts, s } = measure(landmarks, 640, 480, mirror);
+    assert.equal(s, 320);
+    assert.ok(pts.edgeL.x < pts.eyeL.x && pts.eyeL.x < 0);
+    assert.ok(pts.edgeR.x > pts.eyeR.x && pts.eyeR.x > 0);
+    assert.equal(pts.nose.x < 0, mirror);
+  }
+});

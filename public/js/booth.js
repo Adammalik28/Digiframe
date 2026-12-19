@@ -51,6 +51,8 @@ export class Booth {
 
     const isRetake = Number.isInteger(retake) && retake >= 0;
     if (isRetake) {
+      // Jangan anggap foto lama sebagai kiriman untuk pose ulang.
+      this.#remote[retake] = null;
       this.ui.onStart({ retake });
     } else {
       this.#totalPoses = poses;

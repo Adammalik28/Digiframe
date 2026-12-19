@@ -8,6 +8,14 @@
  *  - 'card'  : sepasang foto ditaruh di kartu polaroid (agak miring).
  */
 export const LAYOUTS = {
+  feed: { label: 'Feed 4:5', hint: '2 pose', fixedPoses: 2, format: [1440, 1800] },
+  reel: { label: 'Reel 9:16', hint: '3 pose', fixedPoses: 3, format: [1080, 1920] },
+  cinema: { label: 'Layar 16:9', hint: '2 pose', fixedPoses: 2 },
+  triptych: { label: 'Triptych', hint: '3 pose', fixedPoses: 3 },
+  sidebar: { label: 'Sorotan Kiri', hint: '3 pose', fixedPoses: 3 },
+  diary: { label: 'Jurnal Foto', hint: '4 pose', fixedPoses: 4 },
+  mosaic: { label: 'Mozaik', hint: '5 pose', fixedPoses: 5 },
+  book: { label: 'Buku Foto', hint: '6 pose', fixedPoses: 6, rows: [1, 2, 2, 1] },
   strip: { label: 'Strip Berdua', hint: 'Vertikal', minPoses: 2, maxPoses: 6, defaultPoses: 4 },
   tower: { label: 'Duo Bertumpuk', hint: '1 pose', fixedPoses: 1 },
   panorama: { label: 'Panorama', hint: '2–3 pose', minPoses: 2, maxPoses: 3, defaultPoses: 2 },
@@ -15,9 +23,9 @@ export const LAYOUTS = {
   manga: { label: 'Panel Manga', hint: '4 pose', fixedPoses: 4, rows: [1, 2, 1] },
   focus: { label: 'Fokus Tengah', hint: '5 pose', fixedPoses: 5, rows: [2, 1, 2] },
   duet: { label: 'Album 2×3', hint: '6 pose', fixedPoses: 6, rows: [2, 2, 2] },
-  story: { label: 'Story 9:16', hint: '2 pose', fixedPoses: 2 },
+  story: { label: 'Story 9:16', hint: '2 pose', fixedPoses: 2, format: [1080, 1920] },
   cover: { label: 'Sampul', hint: '3 pose', fixedPoses: 3 },
-  square: { label: 'Album 1:1', hint: '1 pose', fixedPoses: 1 },
+  square: { label: 'Album 1:1', hint: '1 pose', fixedPoses: 1, format: [1440, 1440] },
   twin: { label: 'Kartu Kembar', hint: '2 pose', fixedPoses: 2 },
   stairs: { label: 'Zigzag', hint: '2–6 pose', minPoses: 2, maxPoses: 6, defaultPoses: 3 },
   contact: { label: 'Contact Sheet', hint: '6 pose', fixedPoses: 6 },
@@ -80,6 +88,54 @@ export function computeLayout(layoutId, requestedPoses, footer = FOOTER) {
   let contentHeight;
 
   switch (id) {
+    case 'cinema':
+    case 'triptych': {
+      width = id === 'cinema' ? 1920 : 2040;
+      contentHeight = id === 'cinema' ? 1080 - HEADER - footer : 660;
+      const w = Math.min((width - PAD*(poses+1) - 16*poses) / (2*poses), (contentHeight-PAD)*0.8);
+      const gap = (width - poses*(2*w+16)) / (poses+1);
+      frameMode = 'group';
+      for (let i = 0; i < poses; i++) {
+        const x = gap+i*(2*w+16+gap);
+        const offset = id === 'triptych' ? (i === 1 ? -96 : 96) : 0;
+        const y = HEADER+(contentHeight-w*1.25)/2+offset;
+        groups.push({ pose: i, x, y, w: 2*w+16, h: w*1.25 });
+        pair(cells, i, x, y, w, w*1.25, 16, { group: i });
+      }
+      break;
+    }
+
+    case 'sidebar':
+    case 'mosaic': {
+      // Dua kolom dengan tinggi sama dan jumlah pose berbeda.
+      const left = id === 'sidebar' ? 1 : 2;
+      contentHeight = left === 1 ? 800 : 1200;
+      width = PAD;
+      let pose = 0;
+      for (const rows of [left, poses-left]) {
+        const h = contentHeight/rows - PAD;
+        const w = h*0.8;
+        for (let row = 0; row < rows; row++) {
+          pair(cells, pose++, width, HEADER+row*(h+PAD), w, h, 24);
+        }
+        width += 2*w+24+PAD;
+      }
+      break;
+    }
+
+    case 'diary': {
+      width = 1660;
+      contentHeight = 1360;
+      frameMode = 'card';
+      for (let i = 0; i < poses; i++) {
+        const x = 74 + i%2*800;
+        const y = HEADER + 46 + Math.floor(i/2)*660;
+        groups.push({ pose: i, x, y, w: 712, h: 560, rotate: [0.042,-0.065,-0.05,0.035][i], captionY: y+488 });
+        pair(cells, i, x+28, y+28, 320, 400, 16, { group: i });
+      }
+      break;
+    }
+
     case 'tower':
     case 'panorama': {
       // Satu kolom untuk potret bertumpuk, satu baris untuk panorama.
@@ -97,6 +153,7 @@ export function computeLayout(layoutId, requestedPoses, footer = FOOTER) {
       break;
     }
 
+    case 'book':
     case 'manga':
     case 'duet':
     case 'finale':
@@ -118,10 +175,13 @@ export function computeLayout(layoutId, requestedPoses, footer = FOOTER) {
       break;
     }
 
+    case 'feed':
+    case 'reel':
     case 'story':
     case 'square': {
-      width = id === 'story' ? 1080 : 1440;
-      contentHeight = (id === 'story' ? 1920 : width) - HEADER - footer;
+      const [targetWidth, targetHeight] = LAYOUTS[id].format;
+      width = targetWidth;
+      contentHeight = targetHeight - HEADER - footer;
       const w = Math.min((width - 3 * PAD) / 2, (contentHeight / poses - PAD) * 0.8);
       const h = w * 1.25;
       const gap = (contentHeight - poses * h) / (poses + 1);
