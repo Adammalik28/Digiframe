@@ -8,14 +8,14 @@ Dua orang bisa berfoto dari perangkat berbeda dengan hitung mundur serempak. Gun
 
 ## Karakter bingkai
 
-Di galeri dan layar hasil, 21 bingkai menampilkan ilustrasi bergerak. Doomsday memakai dua karakter penjaga orisinal dengan zirah dan mahkota. Bingkai Polos tetap tanpa karakter. Jika perangkat mengaktifkan pengurangan gerakan, pratinjau tampil statis. Unduhan PNG menyertakan ilustrasi dalam pose diam.
+Di galeri dan layar hasil, 21 bingkai menampilkan ilustrasi bergerak. Doomsday memakai dua karakter penjaga orisinal dengan zirah dan mahkota. Tab [**Anime**](docs/anime.png) memuat enam bingkai dengan lambang statis. Bingkai Polos tetap tanpa karakter. Jika perangkat mengaktifkan pengurangan gerakan, pratinjau tampil statis. Unduhan PNG menyertakan ilustrasi dalam pose diam.
 
 ## Fitur utama
 
-- **22 bingkai** termasuk [About You](docs/about-you.webp), [Hannah Montana](docs/hannah.webp), Spotify, Avengers: Doomsday, Koran Vintage, Coquette, Tiket Bioskop, K-Pop Photocard, Race Club, Matcha Café, Pixel Love, dan Kartu Pos.
-- **26 pilihan filter warna** termasuk Normal, Golden Hour, Teal & Orange, Digicam, Kaset VHS, dan Doom Green.
-- **30 efek wajah** termasuk Pop Star, Moonlight, Anting Mutiara, Pipi Cinta, Jepit Daisy, dan Kucing Neon. Setiap peserta memilih efek sendiri di tab **Efek**. Kamera menggunakan MediaPipe saat efek dipilih.
-- **12 layout** termasuk Story 9:16 (1080 × 1920), Album 1:1 (1440 × 1440), Sampul, Kartu Kembar, Zigzag, dan Contact Sheet. Jumlah pose menyesuaikan layout.
+- **28 bingkai** termasuk Naruto, One Piece, Demon Slayer, Dragon Ball, Sailor Moon, Jujutsu Kaisen, [About You](docs/about-you.webp), [Hannah Montana](docs/hannah.webp), Spotify, Avengers: Doomsday, Koran Vintage, Coquette, Tiket Bioskop, K-Pop Photocard, Race Club, Matcha Café, Pixel Love, dan Kartu Pos.
+- **34 pilihan filter warna** termasuk Tinta Manga, Chakra, Blue Lagoon, Sakura, Normal, Golden Hour, Teal & Orange, Digicam, Kaset VHS, dan Doom Green.
+- **36 efek wajah** termasuk Ikat Ninja, Topi Jerami, Garis Rubah, Bajak Laut, Pop Star, Moonlight, Anting Mutiara, Pipi Cinta, Jepit Daisy, dan Kucing Neon. Setiap peserta memilih efek sendiri di tab **Efek**. Kamera menggunakan MediaPipe saat efek dipilih.
+- **18 layout** termasuk Duo Bertumpuk, Panorama, Finale, Panel Manga, Fokus Tengah, Album 2×3, Story 9:16 (1080 × 1920), Album 1:1 (1440 × 1440), Sampul, Kartu Kembar, Zigzag, dan Contact Sheet. Jumlah pose menyesuaikan layout.
 - **Pengaturan bersama** untuk tema, filter warna, layout, jumlah pose, dan hitung mundur.
 - **Kontrol suara terpisah** untuk mikrofon percakapan dan efek suara hitung mundur serta rana.
 - **Foto ulang per pose** tanpa kehilangan pose lain.
@@ -118,7 +118,7 @@ public/
     settings.js          Sinkronisasi pengaturan live host-authoritative
     frames.js            Katalog dan 10 tema dasar
     characters.js        Ilustrasi dan animasi di sudut bingkai
-    editions.js          12 bingkai tematik dengan dekorasi dan tipografi khusus
+    editions.js          18 bingkai tematik dengan dekorasi dan tipografi khusus
     gallery.js           Galeri di lobi, booth, dan editor hasil
     filters.js           Filter warna live canvas
     layouts.js           Perhitungan grid, strip, dan single pose

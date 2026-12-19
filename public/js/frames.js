@@ -1,4 +1,4 @@
-import { EDITIONS } from './editions.js';
+import { ANIME, EDITIONS } from './editions.js';
 
 /**
  * Tema frame. Semua digambar prosedural di canvas (tanpa aset gambar).
@@ -52,6 +52,7 @@ function gradient(ctx, x0, y0, x1, y1, stops) {
 }
 
 export const THEMES = {
+  ...ANIME,
   ...EDITIONS,
   pastel: {
     label: 'Pastel',

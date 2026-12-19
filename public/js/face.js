@@ -13,6 +13,12 @@
 
 export const FACE_EFFECTS = {
   none: { label: 'Tanpa Efek', emoji: '🚫' },
+  ninja: { label: 'Ikat Ninja', emoji: '🥷' },
+  straw: { label: 'Topi Jerami', emoji: '👒' },
+  whiskers: { label: 'Garis Rubah', emoji: '🦊' },
+  sakura: { label: 'Jepit Sakura', emoji: '🌸' },
+  lightning: { label: 'Pipi Petir', emoji: '⚡' },
+  pirate: { label: 'Bajak Laut', emoji: '🏴‍☠️' },
   popstar: { label: 'Pop Star', emoji: '⭐' },
   moonlight: { label: 'Moonlight', emoji: '🌙' },
   pearls: { label: 'Anting Mutiara', emoji: '🫧' },
@@ -388,6 +394,103 @@ function drawLeaf(ctx, x, y, len, rot) {
 /* ---------- Efek ---------- */
 
 const DRAW = {
+  ninja(ctx, p) {
+    const half = headWidth(p)/2;
+    ctx.save();
+    ctx.translate(p.fore.x, p.fore.y + 0.12);
+    rrect(ctx, -half, -0.14, half*2, 0.28, 0.08);
+    ctx.fillStyle = '#182346';
+    ctx.fill();
+    rrect(ctx, -0.37, -0.12, 0.74, 0.24, 0.04);
+    ctx.fillStyle = lg(ctx,0,-0.12,0,0.12,[[0,'#808aab'],[0.5,'#fff'],[1,'#99a3bf']]);
+    ctx.fill();
+    ctx.fillStyle = '#212940';
+    for (const x of [-0.32, 0.32]) for (const y of [-0.07, 0, 0.07]) {
+      ctx.beginPath();
+      ctx.arc(x,y,0.014,0,2*Math.PI);
+      ctx.fill();
+    }
+    sparklePath(ctx,0,0,0.105);
+    ctx.fill();
+    ctx.restore();
+  },
+
+  straw(ctx, p) {
+    ctx.save();
+    ctx.translate(p.fore.x, p.fore.y);
+    ctx.scale(headWidth(p)/1.36, 1);
+    ctx.lineWidth = 0.028;
+    ctx.strokeStyle = '#773a18';
+    ctx.fillStyle = '#ffcd58';
+    ctx.beginPath();
+    ctx.arc(0,0,0.63,Math.PI,2*Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#da2837';
+    ctx.fillRect(-0.61,-0.21,1.22,0.2);
+    ctx.beginPath();
+    ctx.ellipse(0,0,1.02,0.14,0,0,2*Math.PI);
+    ctx.fillStyle = '#ffe499';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  whiskers(ctx, p) {
+    ctx.lineWidth = 0.026;
+    ctx.strokeStyle = '#392028';
+    for (const [side, cheek] of [[-1,p.cheekL],[1,p.cheekR]]) {
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cheek.x-side*0.1, cheek.y+i*0.065);
+        ctx.lineTo(cheek.x+side*0.18, cheek.y+i*0.13-0.04);
+        ctx.stroke();
+      }
+    }
+  },
+
+  sakura(ctx, p) {
+    for (const edge of [p.edgeL,p.edgeR]) {
+      drawFlower(ctx, edge.x, edge.y-0.27, 0.16, '#ff83b5', 0.5);
+      drawFlower(ctx, edge.x*0.82, edge.y-0.43, 0.1, '#ffd7ed', 0);
+    }
+  },
+
+  lightning(ctx, p) {
+    for (const cheek of [p.cheekL,p.cheekR]) {
+      ctx.save();
+      ctx.translate(cheek.x,cheek.y);
+      ctx.beginPath();
+      ctx.moveTo(0,-0.16);
+      for (const [x,y] of [[-0.11,0.03],[-0.02,0.03],[-0.07,0.18],[0.11,-0.04],[0.03,-0.04],[0.09,-0.16]]) ctx.lineTo(x,y);
+      ctx.closePath();
+      ctx.strokeStyle = '#a44a17';
+      ctx.lineWidth = 0.032;
+      ctx.stroke();
+      ctx.fillStyle = '#ffef53';
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  pirate(ctx, p) {
+    const eye = p.eyeL;
+    ctx.strokeStyle = '#241c2a';
+    ctx.lineWidth = 0.065;
+    ctx.beginPath();
+    ctx.moveTo(p.edgeL.x, p.edgeL.y+0.1);
+    ctx.lineTo(eye.x,eye.y);
+    ctx.lineTo(p.edgeR.x,p.fore.y+0.12);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(eye.x, eye.y, 0.25, 0.2, -0.2, 0, Math.PI*2);
+    ctx.fillStyle = '#241c2a';
+    ctx.fill();
+    sparklePath(ctx,eye.x,eye.y,0.13);
+    ctx.fillStyle = '#ffda78';
+    ctx.fill();
+  },
+
   popstar(ctx, p) {
     ctx.lineWidth = 0.04;
     ctx.strokeStyle = '#ffcd46';

@@ -410,3 +410,145 @@ export const EDITIONS = {
     },
   }),
 };
+// Lambang statis pada kedua sudut, dalam koordinat -60..60.
+function emblem(ctx, motif) {
+  const dark = '#191529';
+  ctx.lineJoin = ctx.lineCap = 'round';
+  function path(data, fill, stroke = dark, width = 4) {
+    const p = new Path2D(data);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill(p);
+    }
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke(p);
+  }
+  switch (motif) {
+    case 'leaf':
+      path('M-52 -30 Q0 -40 52 -30 V30 Q0 40 -52 30Z', '#d0d8e6');
+      for (const x of [-42, 42]) for (const y of [-19, 0, 19]) circle(ctx, dark, x, y, 3);
+      path('M25 -24 L13 -15 C-11 -28 -17 -7 -26 15 L4 18 C31 17 25 -15 6 -11 C-8 -9 -7 9 5 7 Q13 5 8 -1', null, dark, 5);
+      break;
+    case 'blade':
+      path('M0 -55 L14 -16 55 0 16 14 0 55 -14 16 -55 0 -16 -14Z', '#56627a');
+      path('M0 -49 V0 L-13 -14Z M49 0 H0 L14 -13Z M0 49 V0 L13 14Z M-49 0 H0 L-14 13Z', '#eef4ff', '#eef4ff', 1);
+      circle(ctx, dark, 0, 0, 10);
+      circle(ctx, '#ff913c', 0, 0, 5);
+      break;
+    case 'hat':
+      path('M-39 8 C-40 -54 40 -54 39 8Z', '#ffce56');
+      for (let x = -23; x <= 23; x += 10) line(ctx, '#d58b29', 3, x, -13, x+4, -19);
+      path('M-39 -6 Q0 2 39 -6 V12 H-39Z', '#e33430');
+      path('M-39 6 C-104 37 104 37 39 6 Q0 16 -39 6Z', '#ffd76a');
+      break;
+    case 'anchor':
+      circle(ctx, dark, 0, -35, 16);
+      circle(ctx, '#ffda86', 0, -35, 9);
+      path('M-6 -21 H6 V-12 H28 V-2 H6 V32 Q26 30 32 14 L24 10 48 1 48 28 41 23 Q30 41 0 50 Q-30 41 -41 23 L-48 28 -48 1 -24 10 -32 14 Q-26 30 -6 32Z', '#f7ebcd');
+      break;
+    case 'sun':
+      path('M-27 -46 H27 V46 H-27Z', '#fff6dc');
+      for (let i = -2; i <= 2; i++) line(ctx, dark, 2, 0, -16, i*12, 37);
+      circle(ctx, '#de3734', 0, -16, 18);
+      path('M-27 34 Q0 14 27 34 V46 H-27Z', '#889da0');
+      break;
+    case 'orb':
+      circle(ctx, dark, 0, 0, 48);
+      circle(ctx, '#e76211', 0, 0, 44);
+      circle(ctx, '#ffb82b', -4, -5, 38);
+      for (const x of [-14,14]) for (const y of [-14,14]) stamp(ctx, '#bd2411', x, y, 13, 5);
+      circle(ctx, '#fff8bc', -23, -25, 7);
+      break;
+    case 'moon':
+      path('M21 -45 A48 48 0 1 0 46 19 A40 40 0 0 1 21 -45Z', '#ffdc63', '#ae6224');
+      stamp(ctx, '#fff6b9', 21, -15, 23, 5);
+      break;
+    case 'seal':
+      for (let i = 0; i < 3; i++) {
+        path('M0 -50 Q65 23 0 30 Q-49 19 0 -50Z', null, '#d0afff', 5);
+        ctx.rotate(pi * 2 / 3);
+      }
+      circle(ctx, '#ff4785', 0, 0, 13);
+      break;
+  }
+}
+
+function anime(label, subtitle, colors, edge, accent, motifs, pattern) {
+  return {
+    ...edition({
+      label, title: label.toUpperCase(), colors, edge, radius: 12,
+      pattern(ctx, w, h) {
+        ctx.globalAlpha = 0.32;
+        pattern(ctx, w, h, accent);
+      },
+      header(ctx, w, title) {
+        const max = titleWidth(w);
+        for (const side of [0, 1]) {
+          ctx.save();
+          ctx.translate(side ? w-104 : 104, 83);
+          ctx.rotate(side ? 0.18 : -0.18);
+          ctx.scale(1.32, 1.32);
+          emblem(ctx, motifs[side]);
+          ctx.restore();
+        }
+        const font = 'italic 900 82px Inter, sans-serif';
+        text(ctx, title, w/2+4, 74, font, '#171225', max);
+        text(ctx, title, w/2, 68, font, '#fff8e6', max);
+        text(ctx, subtitle, w/2, 130, 'bold 25px monospace', edge, max);
+      },
+      footer(ctx, w, h, date) {
+        const y = h-71;
+        for (const side of [-1, 1]) {
+          const x = w/2 + side*235;
+          stamp(ctx, edge, x, y, 19);
+          line(ctx, edge, 4, x+side*32, y, w/2+side*(w/2-44), y);
+        }
+        text(ctx, date || subtitle, w/2, y, 'bold 32px monospace', '#fff8e6', 400);
+      },
+    }),
+    anime: true,
+  };
+}
+
+function rays(ctx, w, h, color) {
+  for (let i = -w; i < 2*w; i += 48) {
+    line(ctx, color, i % 5 ? 5 : 15, w/2, h/2, i, 0);
+    line(ctx, color, 8, w/2, h/2, i, h);
+  }
+}
+
+export const ANIME = {
+  naruto: anime('Naruto', 'K O N O H A', ['#bc390e','#ff8b24','#732322'], '#ffdc73', '#592032', ['leaf','blade'], rays),
+  one_piece: anime('One Piece', 'G R A N D   L I N E', ['#09365e','#158aaa','#073152'], '#ffdc83', '#80eeff', ['hat','anchor'],
+    (ctx, w, h, color) => {
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = color;
+      for (let y = 0; y < h+60; y += 40) {
+        ctx.beginPath();
+        for (let x = -(y%80); x < w+40; x += 80) {
+          ctx.moveTo(x-40, y);
+          ctx.arc(x, y, 40, pi, 2*pi);
+        }
+        ctx.stroke();
+      }
+    }),
+  demon_slayer: anime('Demon Slayer', 'H I N O K A M I', ['#082924','#07191e'], '#a3ffe1', '#00edab', ['sun','sun'],
+    (ctx, w, h, color) => {
+      ctx.fillStyle = color;
+      for (let y = 0; y < h; y += 68)
+        for (let x = y%136; x < w; x += 136) ctx.fillRect(x, y, 68, 68);
+    }),
+  dragon_ball: anime('Dragon Ball', 'S U P E R   S A I Y A N', ['#1136a0','#2596ff','#101b6c'], '#ffb42a', '#82dfff', ['orb','orb'], rays),
+  sailor_moon: anime('Sailor Moon', 'M O O N   P R I S M', ['#632d87','#ee79b7','#5c327c'], '#ffeb95', '#ffedf9', ['moon','moon'],
+    (ctx, w, h, color) => {
+      for (let i = 0; i < w*h/5800; i++) stamp(ctx, color, i*197%w, i*317%h, 4+i%13);
+    }),
+  jujutsu: anime('Jujutsu Kaisen', 'D O M A I N   E X P A N S I O N', ['#100a29','#452084','#160921'], '#ffc0de', '#9665ff', ['seal','seal'],
+    (ctx, w, h, color) => {
+      for (let x = -h; x < w; x += 76) {
+        line(ctx, color, 4, x, 0, x+h, h);
+        line(ctx, color, 2, x, h, x+h, 0);
+      }
+    }),
+};

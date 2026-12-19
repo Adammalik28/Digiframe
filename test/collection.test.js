@@ -77,3 +77,24 @@ test('judul punya ruang di antara kedua karakter pada setiap ukuran strip', asyn
     }
   }
 });
+
+test('bingkai anime, layout baru dan filter dapat dipakai bersama di dua perangkat', async () => {
+  const { THEMES } = await import('../public/js/frames.js');
+  const { SettingsStore } = await import('../public/js/settings.js');
+  const host = new SettingsStore({ isHost: () => true, send: msg => guest.receive(msg) });
+  const guest = new SettingsStore({ isHost: () => false, send: msg => host.receive(msg) });
+  const cases = [
+    ['naruto', 'tower', 'chakra', 1],
+    ['one_piece', 'panorama', 'lagoon', 2],
+    ['demon_slayer', 'finale', 'sakura', 3],
+    ['dragon_ball', 'manga', 'manga', 4],
+    ['sailor_moon', 'focus', 'frost', 5],
+    ['jujutsu', 'duet', 'midnight', 6],
+  ];
+  for (const [theme, layout, filter, poses] of cases) {
+    assert.equal(THEMES[theme].anime, true);
+    guest.request({ theme, layout, filter });
+    assert.deepEqual(guest.values, host.values);
+    assert.deepEqual(host.values, { theme, layout, filter, poses, countdownSec: 3 });
+  }
+});

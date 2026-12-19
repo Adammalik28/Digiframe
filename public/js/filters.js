@@ -7,6 +7,14 @@
  */
 export const FILTERS = {
   none: { label: 'Normal', css: 'none', vignette: 0 },
+  manga: { label: 'Tinta Manga', css: 'grayscale(1) contrast(1.7) brightness(1.08)', dots: true },
+  chakra: { label: 'Chakra', css: 'contrast(1.21) saturate(1.35)', wash: ['#ffd132ce', '#ff743638', '#bf311190'], vignette: 0.36 },
+  lagoon: { label: 'Blue Lagoon', css: 'saturate(1.23) brightness(1.08)', wash: ['#78ffe7ae', '#6cdaff40', '#124cbb9a'] },
+  sakura: { label: 'Sakura', css: 'contrast(0.88) brightness(1.12)', wash: ['#fff4d9a8', '#ff9fb97c', '#f45592a6'], grain: 0.08 },
+  midnight: { label: 'Midnight', css: 'brightness(0.92) saturate(0.65)', tint: { color: '#202264', mode: 'overlay', alpha: 0.5 }, vignette: 0.58 },
+  arcade: { label: 'Arcade', css: 'contrast(1.3) saturate(1.45)', wash: ['#ec008ac0', '#712bfe40', '#00ffd9ca'], scanlines: true },
+  cocoa: { label: 'Cocoa', css: 'sepia(0.42) contrast(1.16)', tint: { color: '#874836', mode: 'multiply', alpha: 0.23 }, grain: 0.15 },
+  frost: { label: 'Embun', css: 'saturate(0.55) contrast(0.96)', tint: { color: '#bcf3ff', mode: 'screen', alpha: 0.25 } },
   sunset: { label: 'Golden Hour', css: 'brightness(1.06) saturate(1.18)', wash: ['#ffb04f88', '#eb5a4500', '#ae365355'], vignette: 0.2 },
   tide: { label: 'Teal & Orange', css: 'contrast(1.16) saturate(1.1)', wash: ['#009baf92', '#ff914f50', '#075a7699'], vignette: 0.3 },
   digicam: { label: 'Digicam', css: 'brightness(1.13) contrast(1.14)', tint: { color: '#abe2ff', mode: 'soft-light', alpha: 0.34 }, grain: 0.16, vignette: 0.43 },
@@ -90,6 +98,20 @@ export function canvasFilterSupported() {
   return typeof CanvasRenderingContext2D !== 'undefined' && 'filter' in CanvasRenderingContext2D.prototype;
 }
 
+let halftone;
+function mangaPattern(ctx, size) {
+  if (halftone?.size === size) return halftone.pattern;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = size;
+  const dots = tile.getContext('2d');
+  dots.fillStyle = '#0005';
+  dots.beginPath();
+  dots.arc(size / 2, size / 2, size / 5, 0, Math.PI * 2);
+  dots.fill();
+  halftone = { size, pattern: ctx.createPattern(tile, 'repeat') };
+  return halftone.pattern;
+}
+
 let grain;
 function grainPattern(ctx) {
   if (grain) return grain;
@@ -121,7 +143,7 @@ function drawFallback(ctx, filter, w, h) {
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, w, h);
   }
-  if (filter === FILTERS.bw || filter === FILTERS.noir) layer('color', '#808080', 1);
+  if (filter.dots || filter === FILTERS.bw || filter === FILTERS.noir) layer('color', '#808080', 1);
   if (filter === FILTERS.sepia) layer('color', '#c69761', 0.85);
   if (filter === FILTERS.vintage) layer('soft-light', '#e69a44', 0.42);
   if (filter === FILTERS.bright || filter === FILTERS.digicam) layer('screen', '#fff', 0.13);
@@ -147,6 +169,12 @@ export function drawColorLayers(ctx, filter, w, h) {
     const colors = filter.wash || ['#ffe3aaed', '#ff450086', '#e40a2412', '#ff920000', '#fa42240f'];
     colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color));
     ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+  if (filter.dots) {
+    ctx.save();
+    ctx.fillStyle = mangaPattern(ctx, Math.max(4, Math.round(h / 100)));
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }

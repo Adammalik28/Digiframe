@@ -85,14 +85,15 @@ export function initGallery() {
   }
 
   function renderList(next) {
-    category = next;
-    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.category === category));
+    category = next === 'anime' ? 'theme' : next;
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.category === next));
     list.replaceChildren();
     list.dataset.group = category;
     const entries = collections[category];
     const compatible = options.pairs && category === 'layout' ? layoutsFor(draft.poses) : Object.keys(entries);
     for (const id of compatible) {
       const item = entries[id];
+      if (next === 'anime' && !item.anime) continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.value = id;

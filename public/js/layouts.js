@@ -9,6 +9,12 @@
  */
 export const LAYOUTS = {
   strip: { label: 'Strip Berdua', hint: 'Vertikal', minPoses: 2, maxPoses: 6, defaultPoses: 4 },
+  tower: { label: 'Duo Bertumpuk', hint: '1 pose', fixedPoses: 1 },
+  panorama: { label: 'Panorama', hint: '2–3 pose', minPoses: 2, maxPoses: 3, defaultPoses: 2 },
+  finale: { label: 'Finale', hint: '3 pose', fixedPoses: 3, rows: [2, 1] },
+  manga: { label: 'Panel Manga', hint: '4 pose', fixedPoses: 4, rows: [1, 2, 1] },
+  focus: { label: 'Fokus Tengah', hint: '5 pose', fixedPoses: 5, rows: [2, 1, 2] },
+  duet: { label: 'Album 2×3', hint: '6 pose', fixedPoses: 6, rows: [2, 2, 2] },
   story: { label: 'Story 9:16', hint: '2 pose', fixedPoses: 2 },
   cover: { label: 'Sampul', hint: '3 pose', fixedPoses: 3 },
   square: { label: 'Album 1:1', hint: '1 pose', fixedPoses: 1 },
@@ -74,6 +80,44 @@ export function computeLayout(layoutId, requestedPoses, footer = FOOTER) {
   let contentHeight;
 
   switch (id) {
+    case 'tower':
+    case 'panorama': {
+      // Satu kolom untuk potret bertumpuk, satu baris untuk panorama.
+      const stacked = id === 'tower';
+      const w = stacked ? 680 : 320;
+      const h = w * 1.25;
+      width = stacked ? w + PAD*2 : PAD + poses*(2*w + 60);
+      contentHeight = stacked ? 2*(h + PAD) : h + PAD;
+      if (stacked) {
+        cells.push({ pose: 0, side: 'left', x: PAD, y: HEADER, w, h });
+        cells.push({ pose: 0, side: 'right', x: PAD, y: HEADER+h+PAD, w, h });
+      } else {
+        for (let i = 0; i < poses; i++) pair(cells, i, PAD+i*(2*w+60), HEADER, w, h, 20);
+      }
+      break;
+    }
+
+    case 'manga':
+    case 'duet':
+    case 'finale':
+    case 'focus': {
+      // Setiap baris memuat satu atau dua pasangan dengan lebar total yang sama.
+      const rows = LAYOUTS[id].rows;
+      width = 1320;
+      let y = HEADER;
+      let pose = 0;
+      for (const count of rows) {
+        const w = (width - PAD) / (2*count) - PAD;
+        const h = w * 1.25;
+        for (let col = 0; col < count; col++) {
+          pair(cells, pose++, PAD + col*2*(w+PAD), y, w, h, PAD);
+        }
+        y += h + PAD;
+      }
+      contentHeight = y - HEADER;
+      break;
+    }
+
     case 'story':
     case 'square': {
       width = id === 'story' ? 1080 : 1440;
